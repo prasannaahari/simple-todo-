@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .box {
+        border: 1px solid black;
+        width: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        align-items: center;
+        margin: auto;
+        padding: 20px;
+      }
+      .completed {
+        text-decoration: line-through;
+      }
+      span {
+        cursor: pointer;
+      }
+      button {
+        cursor: pointer;
+        margin: 10px;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <input type="text" id="field" placeholder="add a new task....." />
+      <ul id="taskList"></ul>
+    </div>
+    <script>
+      const field = document.getElementById("field");
+      const taskList = document.getElementById("taskList");
+
+      const createTodo = (text) => {
+        const li = document.createElement("li");
+        taskList.appendChild(li);
+        const span = document.createElement("span");
+        span.textContent = text;
+        li.appendChild(span);
+        span.addEventListener("click", () =>
+          span.classList.toggle("completed")
+        );
+        const del = document.createElement("button");
+        del.textContent = "delete";
+        del.addEventListener("click", () => li.remove());
+        li.appendChild(del);
+        
+
+      };
+
+      field.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && field.value.trim() !=="") {
+          const todo = createTodo(field.value);
+          field.value = "";
+        }
+      });
+    </script>
+  </body>
+</html>
