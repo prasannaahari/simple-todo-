@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Todo App</title>
     <style>
       .box {
         border: 1px solid black;
@@ -37,30 +37,54 @@
       <input type="text" id="field" placeholder="add a new task....." />
       <ul id="taskList"></ul>
     </div>
+
     <script>
       const field = document.getElementById("field");
       const taskList = document.getElementById("taskList");
 
-      const createTodo = (text) => {
+      let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+      function saveToLocalStorage() {
+        localStorage.setItem("todos", JSON.stringify(todos));
+      }
+
+      const createTodo = (text, completed = false) => {
         const li = document.createElement("li");
-        taskList.appendChild(li);
         const span = document.createElement("span");
         span.textContent = text;
-        li.appendChild(span);
-        span.addEventListener("click", () =>
-          span.classList.toggle("completed")
-        );
+        if (completed) span.classList.add("completed");
+
+        span.addEventListener("click", () => {
+          span.classList.toggle("completed");
+          const index = todos.findIndex(t => t.text === text);
+          if (index > -1) {
+            todos[index].completed = !todos[index].completed;
+            saveToLocalStorage();
+          }
+        });
+
         const del = document.createElement("button");
         del.textContent = "delete";
-        del.addEventListener("click", () => li.remove());
-        li.appendChild(del);
-        
+        del.addEventListener("click", () => {
+          const index = todos.findIndex(t => t.text === text);
+          if (index > -1) todos.splice(index, 1);
+          li.remove();
+          saveToLocalStorage();
+        });
 
+        li.appendChild(span);
+        li.appendChild(del);
+        taskList.appendChild(li);
       };
 
-      field.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && field.value.trim() !=="") {
-          const todo = createTodo(field.value);
+      todos.forEach(todo => createTodo(todo.text, todo.completed));
+
+      field.addEventListener("keydown", e => {
+        if (e.key === "Enter" && field.value.trim() !== "") {
+          const todo = { text: field.value.trim(), completed: false };
+          todos.push(todo);
+          createTodo(todo.text);
+          saveToLocalStorage();
           field.value = "";
         }
       });
